@@ -1,14 +1,12 @@
 using RocketToTheMoon.Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace RocketToTheMoon.UI
 {
-    /// <summary>Controls the main menu. Play asks for a name, then loads the game. New Game erases the save first.</summary>
+    /// <summary>Controls the main menu. Play loads the game, asking to log in first if needed. New Game erases the save first.</summary>
     public class MainMenuController : MonoBehaviour
     {
         [SerializeField]
@@ -21,27 +19,18 @@ namespace RocketToTheMoon.UI
         Button newGameButton;
 
         [SerializeField]
-        GameObject namePanel;
+        Button logOutButton;
 
         [SerializeField]
-        TMP_InputField nameInput;
-
-        [SerializeField]
-        Button confirmButton;
-
-        [SerializeField]
-        Button backButton;
+        LoginPanel loginPanel;
 
         string newGameText;
         bool askingNewGame;
 
-        // Hides the name panel and connects the buttons.
+        // Connects the buttons.
         void Awake()
         {
-            namePanel.SetActive(false);
-            nameInput.characterLimit = PlayerSession.MaxNameLength;
-
-            playButton.onClick.AddListener(OpenNamePanel);
+            playButton.onClick.AddListener(Play);
             quitButton.onClick.AddListener(Quit);
             newGameText = newGameButton.GetComponentInChildren<TMP_Text>().text;
             newGameButton.onClick.AddListener(NewGame);
@@ -49,24 +38,11 @@ namespace RocketToTheMoon.UI
             // A browser tab cannot be closed by the game.
             quitButton.gameObject.SetActive(false);
 #endif
-            confirmButton.onClick.AddListener(Confirm);
-            backButton.onClick.AddListener(CloseNamePanel);
-            nameInput.onValueChanged.AddListener(_ => RefreshConfirm());
-            nameInput.onSubmit.AddListener(_ => Confirm());
+            logOutButton.onClick.AddListener(LogOut);
+            ShowLogOut();
         }
 
-        // Closes the name panel when Escape is pressed.
-        void Update()
-        {
-            if (
-                namePanel.activeSelf
-                && Keyboard.current != null
-                && Keyboard.current.escapeKey.wasPressedThisFrame
-            )
-                CloseNamePanel();
-        }
-
-        // The first click asks the player to click again. The second click erases the save and asks for a name.
+        // The first click asks the player to click again. The second click erases the save and plays.
         void NewGame()
         {
             if (!askingNewGame)
@@ -76,8 +52,7 @@ namespace RocketToTheMoon.UI
             }
 
             PlayerSession.NewGame();
-            SetAskingNewGame(false);
-            OpenNamePanel();
+            Play();
         }
 
         // Shows "click again" on the New Game button, or puts its normal text back.
@@ -89,35 +64,53 @@ namespace RocketToTheMoon.UI
                 : newGameText;
         }
 
-        // Shows the name panel with the last used name.
-        void OpenNamePanel()
+        // Goes straight to the game if there is a saved login. If not, opens the login panel.
+        void Play()
         {
             SetAskingNewGame(false);
-            namePanel.SetActive(true);
-            nameInput.text = PlayerSession.LastUsedName;
-            RefreshConfirm();
-            nameInput.Select();
-            nameInput.ActivateInputField();
+
+            if (!FirebaseAuth.HasSavedLogin)
+            {
+                loginPanel.Open();
+                return;
+            }
+
+            SetButtonsOn(false);
+            StartCoroutine(FirebaseAuth.Renew(FinishRenew));
         }
 
-        // Hides the name panel and goes back to the Play button.
-        void CloseNamePanel()
+        // Starts the game if the saved login still works, or asks to log in again.
+        void FinishRenew(string problem)
         {
-            namePanel.SetActive(false);
-            EventSystem.current.SetSelectedGameObject(playButton.gameObject);
-        }
+            SetButtonsOn(true);
 
-        // Turns the confirm button on only when the name is not empty.
-        void RefreshConfirm()
-        {
-            confirmButton.interactable = PlayerSession.Sanitize(nameInput.text).Length > 0;
-        }
-
-        // Saves the name and loads the game scene.
-        void Confirm()
-        {
-            if (PlayerSession.TrySetName(nameInput.text))
+            if (problem != null)
+                loginPanel.Open(problem);
+            else if (PlayerSession.TrySetName(FirebaseAuth.SavedName))
                 SceneManager.LoadScene(SceneNames.Game);
+        }
+
+        // Turns the menu buttons on or off while waiting for Firebase.
+        void SetButtonsOn(bool on)
+        {
+            playButton.interactable = on;
+            newGameButton.interactable = on;
+            logOutButton.interactable = on;
+        }
+
+        // Forgets the saved login.
+        void LogOut()
+        {
+            FirebaseAuth.LogOut();
+            ShowLogOut();
+        }
+
+        // Shows the Log Out button, with the player's name, only if there is a saved login.
+        void ShowLogOut()
+        {
+            logOutButton.gameObject.SetActive(FirebaseAuth.HasSavedLogin);
+            logOutButton.GetComponentInChildren<TMP_Text>().text =
+                "LOG OUT " + FirebaseAuth.SavedName.ToUpper();
         }
 
         // Closes the game (or stops play mode in the editor).

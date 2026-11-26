@@ -1,29 +1,38 @@
 # Overview
 
-As a software engineer, I wanted to strengthen my C# skills by building a full game from the ground up, covering clean class design, physics code and saving data.
+{Important! Do not say in this section that this is college assignment. Talk about what you are trying to accomplish as a software engineer to further your learning.}
 
-Rocket Workshop is a 3D rocket-building game for the browser. Pick a rocket body, add parts from the store, launch it, and earn credits from the highest altitude it reaches. You can then spend those credits on better parts and save your rocket designs as blueprints.
+{Provide a description of the software that you wrote and how it integrates with a Cloud Database. Describe how to use your program.}
 
-The C# code covers variables, expressions, conditionals, loops, functions and classes, plus a struct and a union (`StructLayout` with `FieldOffset`) in `BlueprintInfo`. It also saves blueprints with `PlayerPrefs` in `LocalBlueprintStorage` and uses inheritance with the `abstract` keyword (`BlueprintStorage` and `PartData`).
+{Describe your purpose for writing this software.}
 
-My purpose was to practice writing readable C# and to understand how the language's core features fit together in a real project.
+{Provide a link to your YouTube demonstration. It should be a 4-5 minute demo of the software running, a walkthrough of the code, and a view of the cloud database.}
 
 [Software Demo Video](http://youtube.link.goes.here)
 
+# Cloud Database
+
+{Describe the cloud database you are using.}
+
+{Describe the structure of the database that you created.}
+
 # Development Environment
 
-* Unity 6, Blender (3D models), Git and GitHub
-* C# (Unity engine, TextMeshPro and Input System packages)
+{Describe the tools that you used to develop the software}
+
+{Describe the programming language that you used and any libraries.}
 
 # Useful Websites
 
-* [Enjoy the game online!](https://santiagopintus.github.io/RocketToTheMoon/)
-* [Microsoft C# Documentation](https://learn.microsoft.com/en-us/dotnet/csharp/)
-* [Unity Documentation](https://docs.unity3d.com/)
-* [Blender Manual](https://docs.blender.org/manual/)
+{Make a list of websites that you found helpful in this project}
+
+- [Web Site Name](http://url.link.goes.here)
+- [Web Site Name](http://url.link.goes.here)
 
 # Future Work
 
-* Cloud saving of player profiles
-* Music
-* Mobile touch support
+{Make a list of things that you need to fix, improve, and add in the future.}
+
+- Item 1
+- Item 2
+- Item 3

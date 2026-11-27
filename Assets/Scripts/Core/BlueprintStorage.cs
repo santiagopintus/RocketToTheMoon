@@ -1,13 +1,24 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace RocketToTheMoon.Core
 {
     // A place where rocket blueprints are kept. It only says WHAT can be done, not HOW.
-    // Subclasses decide where the blueprints live: LocalBlueprintStorage
+    // Subclasses decide where the blueprints live: LocalBlueprintStorage or CloudBlueprintStorage.
     public abstract class BlueprintStorage
     {
         public const int MaxSlots = 5;
+
+        // False for a storage that can only be read.
+        public virtual bool CanChange => true;
+
+        // Fetches the blueprints, for storages that download them. "done" gets null, or what went wrong.
+        public virtual IEnumerator Refresh(Action<string> done)
+        {
+            done(null);
+            yield break;
+        }
 
         // The names of all saved blueprints, oldest first.
         public abstract List<string> Names();

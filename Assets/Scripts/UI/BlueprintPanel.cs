@@ -42,14 +42,15 @@ namespace RocketToTheMoon.UI
         [SerializeField]
         FlightSimulator simulator;
 
-        // The game only knows it is "some storage". Swapping in a cloud storage later changes only this line.
-        readonly BlueprintStorage storage = new LocalBlueprintStorage();
+        // The game only knows it is "some storage": the cloud for a logged in player, this browser for a guest.
+        BlueprintStorage storage;
 
         List<string> names = new List<string>();
 
         // Hides the window and connects all the buttons.
         void Awake()
         {
+            storage = FirebaseAuth.IsLoggedIn ? new CloudBlueprintStorage() : new LocalBlueprintStorage();
             panel.SetActive(false);
             openButton.onClick.AddListener(Open);
             closeButton.onClick.AddListener(Close);
@@ -72,13 +73,23 @@ namespace RocketToTheMoon.UI
                 Close();
         }
 
-        // Clears the name and message, fills in the rows and shows the window.
+        // Shows the window, then fetches the blueprints.
         void Open()
         {
             nameInput.text = "";
-            messageLabel.text = "";
+            messageLabel.text = "Loading...";
+            saveButton.interactable = false;
             ShowRows();
             panel.SetActive(true);
+            StartCoroutine(storage.Refresh(FinishLoading));
+        }
+
+        // Fills in the rows once the blueprints arrived, or shows what went wrong.
+        void FinishLoading(string problem)
+        {
+            messageLabel.text = problem ?? "";
+            saveButton.interactable = problem == null && storage.CanChange;
+            ShowRows();
         }
 
         // Hides the window.
@@ -153,7 +164,7 @@ namespace RocketToTheMoon.UI
                 TMP_Text infoLabel = rows[i].Find("Info").GetComponent<TMP_Text>();
                 Button load = Row(i, "LoadButton");
                 load.gameObject.SetActive(used);
-                Row(i, "DeleteButton").gameObject.SetActive(used);
+                Row(i, "DeleteButton").gameObject.SetActive(used && storage.CanChange);
 
                 if (!used)
                 {

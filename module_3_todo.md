@@ -17,18 +17,19 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 | Collection | Fields | Read | Create | Update / delete |
 |---|---|---|---|---|
 | `blueprints` | userId, name, design, savedAt | Owner | Owner | Owner |
-| `players` | name, bestAltitude | Owner | Owner | Owner, no delete |
+| `players` | name, bestAltitude, rocket | Owner | Owner | Owner, no delete |
 | `scores` | userId, name, altitude, seed, design, date | Anyone | Owner | Owner can only raise it, no delete |
 
 ## Saved game
 - One document per player in `players`, named with the userId. Names are already unique: Firebase rejects a taken one (ignoring capitals).
-- Only the best altitude is saved. Everything else comes from it:
+- Saved: the best altitude and the current build (`rocket`, the same JSON the browser saves).
+- Everything else comes from them:
   - Unlocked parts: those whose unlock altitude is reached.
   - Credits: 350 + 6 x best altitude - value of the rocket on the pad (selling refunds the full price).
-- Overwritten when a flight beats it.
-- New Game sets it back to 0. The leaderboard score stays.
+- The best altitude is overwritten when a flight beats it, the build whenever it changes.
+- New Game sets the altitude to 0 and empties the build. The leaderboard score stays.
 - At login the cloud save wins over the browser's. A new account starts at 0.
-- If another player used this browser, empty the pad first.
+- The cloud build replaces the one on the pad, even if another player used this browser.
 - Guests keep saving in the browser only.
 
 ## Leaderboard
@@ -53,10 +54,10 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [x] 1. Add Firebase sign up and login (and token renewal)
 - [x] 2. Add login to main menu (create account, log in, guest)
 - [x] 3. Add Firestore client and rules (`firestore.rules`, paste into the console)
-- [ ] 4. Load blueprints from cloud (new `CloudBlueprintStorage`)
+- [x] 4. Load blueprints from cloud (new `CloudBlueprintStorage`)
 - [ ] 5. Save, overwrite and delete cloud blueprints
-- [ ] 6. Save best altitude to the cloud (after a record, New Game resets it)
-- [ ] 7. Load saved game at login (best altitude, credits, empty pad)
+- [ ] 6. Save best altitude and build to the cloud (New Game resets them)
+- [ ] 7. Load saved game at login (best altitude, credits, build)
 - [ ] 8. Save wind seed, share flight end rule (watch, skip and check score the same)
 - [ ] 9. Add flight validator (build flight parts from a saved design, ±15%)
 - [ ] 10. Submit best scores (one per player, top 50)

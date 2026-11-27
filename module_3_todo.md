@@ -11,7 +11,8 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 ## Login
 - Player name + password (at least 6 characters). Behind the scenes: `name@players.example.com`.
 - Names use letters and numbers only and are unique. No password reset.
-- "Play as guest": local blueprints, no score submission.
+- "Play as guest": no blueprints, nothing saved, no score submission.
+- The browser only keeps the login (token and name). Everything else is in the cloud.
 
 ## Data
 | Collection | Fields | Read | Create | Update / delete |
@@ -30,7 +31,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - New Game sets the altitude to 0 and empties the build. The leaderboard score stays.
 - At login the cloud save wins over the browser's. A new account starts at 0.
 - The cloud build replaces the one on the pad, even if another player used this browser.
-- Guests keep saving in the browser only.
+- Guests save nothing: their progress lasts until the game is closed.
 
 ## Leaderboard
 - One score per player (the record's ID is the userId). A better flight replaces it.
@@ -55,9 +56,9 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [x] 2. Add login to main menu (create account, log in, guest)
 - [x] 3. Add Firestore client and rules (`firestore.rules`, paste into the console)
 - [x] 4. Load blueprints from cloud (new `CloudBlueprintStorage`)
-- [ ] 5. Save, overwrite and delete cloud blueprints
+- [x] 5. Save, overwrite and delete cloud blueprints, remove local blueprints
 - [ ] 6. Save best altitude and build to the cloud (New Game resets them)
-- [ ] 7. Load saved game at login (best altitude, credits, build)
+- [ ] 7. Load saved game at login (best altitude, credits, build), stop saving in the browser
 - [ ] 8. Save wind seed, share flight end rule (watch, skip and check score the same)
 - [ ] 9. Add flight validator (build flight parts from a saved design, ±15%)
 - [ ] 10. Submit best scores (one per player, top 50)

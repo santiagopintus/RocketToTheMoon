@@ -42,15 +42,17 @@ namespace RocketToTheMoon.UI
         [SerializeField]
         FlightSimulator simulator;
 
-        // The game only knows it is "some storage": the cloud for a logged in player, this browser for a guest.
-        BlueprintStorage storage;
+        // The game only knows it is "some storage". Only logged in players can open the window.
+        readonly BlueprintStorage storage = new CloudBlueprintStorage();
+
+        // True while waiting for the database to answer.
+        bool busy;
 
         List<string> names = new List<string>();
 
-        // Hides the window and connects all the buttons.
+        // Hides the window and connects all the buttons. Guests only get a message on the button.
         void Awake()
         {
-            storage = FirebaseAuth.IsLoggedIn ? new CloudBlueprintStorage() : new LocalBlueprintStorage();
             panel.SetActive(false);
             openButton.onClick.AddListener(Open);
             closeButton.onClick.AddListener(Close);
@@ -62,6 +64,21 @@ namespace RocketToTheMoon.UI
                 Row(i, "LoadButton").onClick.AddListener(() => LoadBlueprint(index));
                 Row(i, "DeleteButton").onClick.AddListener(() => DeleteBlueprint(index));
             }
+
+            if (!FirebaseAuth.IsLoggedIn)
+                DisableForGuest();
+        }
+
+        // Turns the Blueprints button off and makes it say why.
+        void DisableForGuest()
+        {
+            openButton.interactable = false;
+            TMP_Text label = openButton.GetComponentInChildren<TMP_Text>();
+            label.margin = new Vector4(12f, 4f, 12f, 4f);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 10f;
+            label.fontSizeMax = label.fontSize;
+            label.text = "LOG IN TO SAVE AND USE\nROCKET BLUEPRINTS";
         }
 
         // Hides the Blueprints button (and closes the window) while a rocket is flying or waiting for Continue.
@@ -77,19 +94,35 @@ namespace RocketToTheMoon.UI
         void Open()
         {
             nameInput.text = "";
-            messageLabel.text = "Loading...";
+            panel.SetActive(true);
+            SetBusy("Loading...");
+            StartCoroutine(storage.Refresh(FinishLoading));
+        }
+
+        // Shows a message and turns the buttons off until the database answers.
+        void SetBusy(string message)
+        {
+            busy = true;
+            messageLabel.text = message;
             saveButton.interactable = false;
             ShowRows();
-            panel.SetActive(true);
-            StartCoroutine(storage.Refresh(FinishLoading));
+        }
+
+        // Turns the buttons back on and shows a message.
+        void SetReady(string message)
+        {
+            busy = false;
+            messageLabel.text = message;
+            saveButton.interactable = true;
+            ShowRows();
         }
 
         // Fills in the rows once the blueprints arrived, or shows what went wrong.
         void FinishLoading(string problem)
         {
-            messageLabel.text = problem ?? "";
-            saveButton.interactable = problem == null && storage.CanChange;
-            ShowRows();
+            SetReady(problem ?? "");
+            // Without the list, saving could make a second copy of a name.
+            saveButton.interactable = problem == null;
         }
 
         // Hides the window.
@@ -101,7 +134,7 @@ namespace RocketToTheMoon.UI
         // Saves the rocket on the pad under the typed name.
         void SaveRocket()
         {
-            string name = PlayerSession.Sanitize(nameInput.text).Replace(",", "");
+            string name = PlayerSession.Sanitize(nameInput.text);
             RocketDesign design = builder.ToDesign();
 
             if (name.Length == 0)
@@ -112,11 +145,17 @@ namespace RocketToTheMoon.UI
                 messageLabel.text = "All " + BlueprintStorage.MaxSlots + " slots are full. Delete one first";
             else
             {
-                storage.Save(name, design);
-                messageLabel.text = "Saved " + name;
-                nameInput.text = "";
-                ShowRows();
+                SetBusy("Saving...");
+                StartCoroutine(storage.Save(name, design, problem => FinishSaving(name, problem)));
             }
+        }
+
+        // Clears the name if the blueprint was saved, or shows what went wrong.
+        void FinishSaving(string name, string problem)
+        {
+            if (problem == null)
+                nameInput.text = "";
+            SetReady(problem ?? "Saved " + name);
         }
 
         // Sells the current rocket, buys the blueprint's parts and builds it on the pad.
@@ -146,9 +185,9 @@ namespace RocketToTheMoon.UI
         // Deletes a blueprint and updates the rows.
         void DeleteBlueprint(int index)
         {
-            messageLabel.text = "Deleted " + names[index];
-            storage.Delete(names[index]);
-            ShowRows();
+            string name = names[index];
+            SetBusy("Deleting...");
+            StartCoroutine(storage.Delete(name, problem => SetReady(problem ?? "Deleted " + name)));
         }
 
         // Fills every row: a saved blueprint with its details, or an empty slot.
@@ -164,7 +203,8 @@ namespace RocketToTheMoon.UI
                 TMP_Text infoLabel = rows[i].Find("Info").GetComponent<TMP_Text>();
                 Button load = Row(i, "LoadButton");
                 load.gameObject.SetActive(used);
-                Row(i, "DeleteButton").gameObject.SetActive(used && storage.CanChange);
+                Row(i, "DeleteButton").gameObject.SetActive(used);
+                Row(i, "DeleteButton").interactable = !busy;
 
                 if (!used)
                 {
@@ -178,7 +218,7 @@ namespace RocketToTheMoon.UI
                 infoLabel.text = info.partCount + " parts, " + info.price + " cr, " + Ago(info.savedAt);
                 if (!info.allUnlocked)
                     infoLabel.text = info.partCount + " parts, LOCKED";
-                load.interactable = info.allUnlocked && money >= info.price;
+                load.interactable = !busy && info.allUnlocked && money >= info.price;
             }
         }
 

@@ -39,6 +39,8 @@ namespace RocketToTheMoon.Core
         Quaternion startRotation;
         RocketSim sim;
         bool crashed;
+        Wind wind;
+        float windTime;
         readonly List<Renderer> hidden = new List<Renderer>();
 
         public float Gravity => gravity;
@@ -49,11 +51,27 @@ namespace RocketToTheMoon.Core
         // True from launch until the rocket goes back to the pad.
         public bool HasFlight => sim != null;
 
-        // Remembers where the rocket sits on the pad.
+        // The wind seed, and how long that wind had blown at the last launch. Both are needed to fly it again.
+        public int Seed { get; private set; }
+        public float LaunchWindTime { get; private set; }
+
+        // The wind right now, from -1 to 1 (positive blows to the right).
+        public float CurrentWind => wind.At(windTime);
+
+        // Remembers where the rocket sits on the pad and starts the wind.
         void Awake()
         {
             startPosition = transform.position;
             startRotation = transform.rotation;
+            NewWind();
+        }
+
+        // Picks a new random wind.
+        void NewWind()
+        {
+            Seed = Random.Range(0, int.MaxValue);
+            wind = new Wind(new System.Random(Seed));
+            windTime = 0f;
         }
 
         // True if the rocket is falling fast enough to explode and, keeping this speed, reaches the ground within these seconds.
@@ -66,7 +84,7 @@ namespace RocketToTheMoon.Core
             return (sim.Altitude + padHeight) / -sim.Velocity.y <= seconds;
         }
 
-        // Reads the rocket parts and starts the flight with a new random wind. Called by the Launch button.
+        // Reads the rocket parts and starts the flight in the wind blowing now. Called by the Launch button.
         // It also works while the rocket is falling, so it doubles as a reset.
         public void Launch()
         {
@@ -74,8 +92,10 @@ namespace RocketToTheMoon.Core
                 return;
 
             ResetToPad();
-            sim = new RocketSim(ReadParts(), Random.Range(0, int.MaxValue), railTilt)
+            LaunchWindTime = windTime;
+            sim = new RocketSim(ReadParts(), Seed, railTilt)
             {
+                windStart = LaunchWindTime,
                 gravity = gravity,
                 railLength = railLength,
                 maxGust = maxGust,
@@ -151,6 +171,7 @@ namespace RocketToTheMoon.Core
         // Moves the flight forward in fixed steps, so the same rocket and wind always give the same result.
         void FixedUpdate()
         {
+            windTime += Time.fixedDeltaTime;
             if (sim == null)
                 return;
 
@@ -220,6 +241,9 @@ namespace RocketToTheMoon.Core
         // Called by the result popup's Continue button.
         public void ResetToPad()
         {
+            // After a flight the pad gets a new wind.
+            if (sim != null)
+                NewWind();
             sim = null;
             crashed = false;
             ShowHidden();

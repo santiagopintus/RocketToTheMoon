@@ -19,7 +19,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 |---|---|---|---|---|
 | `blueprints` | userId, name, design, savedAt | Owner | Owner | Owner |
 | `players` | name, bestAltitude, rocket | Owner | Owner | Owner, no delete |
-| `scores` | userId, name, altitude, seed, design, date | Anyone | Owner | Owner can only raise it, no delete |
+| `scores` | userId, name, altitude, seed, windTime, design, date | Anyone | Owner | Owner can only raise it, no delete |
 
 ## Saved game
 - One document per player in `players`, named with the userId. Names are already unique: Firebase rejects a taken one (ignoring capitals).
@@ -41,7 +41,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - Show a congratulations message when a flight puts the player into the top 10.
 
 ## Anti-cheat
-- Re-simulate the build with its seed. Accept if the altitude is within 15%.
+- Re-simulate the build with its seed and wind time. Start with ±2% and loosen it if honest scores get rejected.
 - Check that the parts exist and respect the part limits.
 - Check before saving and when loading (hide records that fail).
 - If part stats or physics change, move to a new collection (`scores_v2`).
@@ -59,11 +59,16 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [x] 5. Save, overwrite and delete cloud blueprints, remove local blueprints
 - [ ] 6. Save best altitude and build to the cloud (New Game resets them)
 - [ ] 7. Load saved game at login (best altitude, credits, build), stop saving in the browser
-- [ ] 8. Save wind seed, share flight end rule (watch, skip and check score the same)
-- [ ] 9. Add flight validator (build flight parts from a saved design, ±15%)
-- [ ] 10. Submit best scores (one per player, top 50)
-- [ ] 11. Add leaderboard window (top 10, own position, congratulations message)
-- [ ] 12. Fill in module README
+- [ ] 8. Wind blows on the pad, wind gauge, keep seed and wind time (done first, before 6)
+- [ ] 9. Share flight end rule (watch, skip and check score the same)
+- [ ] 10. Reduce wind luck (lean side, `maxGust`, `railTilt`)
+- [ ] 11. Add flight validator (build flight parts from a saved design)
+- [ ] 12. Compare replays in a WebGL build and set the tolerance
+- [ ] 13. Submit best scores with seed, wind time and the design that flew (one per player, top 50)
+- [ ] 14. Add leaderboard window (top 10, own position, congratulations message)
+- [ ] 15. Fill in module README
+
+Physics and balance changes must be finished before 13, or old records fail the check.
 
 All module requirements are met after commit 5 (plus the README and video).
 

@@ -3,6 +3,34 @@ using UnityEngine;
 
 namespace RocketToTheMoon.Core
 {
+    // The wind of one seed: a few slow waves added together.
+    public class Wind
+    {
+        readonly float[] size = new float[3];
+        readonly float[] speed = new float[3];
+        readonly float[] phase = new float[3];
+
+        // Picks this wind's waves.
+        public Wind(System.Random random)
+        {
+            for (int i = 0; i < size.Length; i++)
+            {
+                size[i] = (float)random.NextDouble() / size.Length;
+                speed[i] = 0.3f + 1.7f * (float)random.NextDouble();
+                phase[i] = 2f * Mathf.PI * (float)random.NextDouble();
+            }
+        }
+
+        // The wind at a moment, from -1 to 1 (positive blows to the right).
+        public float At(float time)
+        {
+            float wind = 0f;
+            for (int i = 0; i < size.Length; i++)
+                wind += size[i] * Mathf.Sin(speed[i] * time + phase[i]);
+            return wind;
+        }
+    }
+
     // The rocket's flight physics in 2D: it moves left/right and up/down and spins facing the camera.
     // Thrust, gravity, drag and side forces act on each part where it really is, so a badly built rocket turns or tumbles.
     // Plain C# with a fixed time step and a seeded random wind, so the same rocket and seed always fly the same. See Docs/FlightPhysics.md.
@@ -14,6 +42,9 @@ namespace RocketToTheMoon.Core
         public float airDensity = 1.225f;
         public float railLength = 1f;
         public float maxGust = 3f;
+
+        // How long the wind had been blowing when the rocket launched.
+        public float windStart = 0f;
         public float spinDamping = 0.0002f;
         public float maxTime = 120f;
 
@@ -22,9 +53,7 @@ namespace RocketToTheMoon.Core
 
         readonly List<FlightPart> parts;
         readonly float startFuel;
-        readonly float[] gustSize = new float[3];
-        readonly float[] gustSpeed = new float[3];
-        readonly float[] gustPhase = new float[3];
+        readonly Wind wind;
 
         // Centre of mass in the world (metres, the rocket root starts at 0, 0).
         public Vector2 Centre { get; private set; }
@@ -63,12 +92,7 @@ namespace RocketToTheMoon.Core
             CentreLocal = CentreOfMass(TotalMass());
 
             var random = new System.Random(seed);
-            for (int i = 0; i < gustSize.Length; i++)
-            {
-                gustSize[i] = (float)random.NextDouble() / gustSize.Length;
-                gustSpeed[i] = 0.3f + 1.7f * (float)random.NextDouble();
-                gustPhase[i] = 2f * Mathf.PI * (float)random.NextDouble();
-            }
+            wind = new Wind(random);
 
             float side = random.Next(2) == 0 ? -1f : 1f;
             Angle = side * railTilt * Mathf.Deg2Rad;
@@ -97,7 +121,7 @@ namespace RocketToTheMoon.Core
 
             Vector2 up = new(-Mathf.Sin(Angle), Mathf.Cos(Angle));
             Vector2 side = new(Mathf.Cos(Angle), Mathf.Sin(Angle));
-            Vector2 wind = new(maxGust * Gust(), 0f);
+            Vector2 blowing = new(maxGust * wind.At(windStart + Time), 0f);
 
             Vector2 force = new(0f, -mass * gravity);
             float torque = -spinDamping * Spin;
@@ -105,7 +129,7 @@ namespace RocketToTheMoon.Core
             foreach (FlightPart part in parts)
             {
                 Vector2 r = Rotate(part.position - CentreLocal, Angle);
-                Vector2 air = AirForce(part, r, wind, side);
+                Vector2 air = AirForce(part, r, blowing, side);
                 force += air;
                 torque += Cross(r, air);
 
@@ -184,15 +208,6 @@ namespace RocketToTheMoon.Core
         bool CanBurn()
         {
             return TotalFuel() > 0f && FuelPerSecond() > 0f;
-        }
-
-        // The wind right now, from -1 to 1: a few slow waves added together.
-        float Gust()
-        {
-            float gust = 0f;
-            for (int i = 0; i < gustSize.Length; i++)
-                gust += gustSize[i] * Mathf.Sin(gustSpeed[i] * Time + gustPhase[i]);
-            return gust;
         }
 
         // The fuel all tanks hold together.

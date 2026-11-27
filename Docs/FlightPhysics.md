@@ -65,7 +65,7 @@ When the rocket tilts, the air hits it from the side. Side forces on parts **bel
 
 ### Wind gusts
 
-A sideways wind that changes over time: the sum of 2 or 3 slow sine waves with random strength and phase, from a `System.Random` seeded at launch. A stable rocket corrects itself; an unstable one gets pushed into a tumble. The seed is saved with the flight so it can be replayed.
+A sideways wind that changes over time: the sum of 2 or 3 slow sine waves with random strength and phase, from a seeded `System.Random`. The wind already blows on the pad (shown by the wind gauge), with a new seed after each flight. A stable rocket corrects itself; an unstable one gets pushed into a tumble. A flight can be replayed from its seed and how long the wind had blown at launch.
 
 ### Launch rail
 

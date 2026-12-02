@@ -68,9 +68,10 @@ namespace RocketToTheMoon.Core
             AltitudeChanged?.Invoke(altitude);
         }
 
-        // Tells everyone the flight is over.
-        public static void EndFlight()
+        // Saves the flight's exact highest altitude (the score) and tells everyone the flight is over.
+        public static void EndFlight(float maxAltitude)
         {
+            MaxAltitude = maxAltitude;
             IsFlying = false;
             FlightEnded?.Invoke();
         }

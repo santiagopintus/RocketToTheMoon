@@ -48,6 +48,9 @@ namespace RocketToTheMoon.Core
         public float spinDamping = 0.0002f;
         public float maxTime = 120f;
 
+        // The flight ends when the rocket falls back to this part of its highest altitude.
+        public float endAtFraction = 0.7f;
+
         // How far the ground is below the pad top. The rocket lands when it falls this far below where it started.
         public float groundDepth = 0f;
 
@@ -80,6 +83,11 @@ namespace RocketToTheMoon.Core
         // Over when it is back on the ground, out of time, or it never got off the pad and the fuel is gone.
         public bool Finished => Landed || Time >= maxTime || (!LeftGround && !CanBurn());
 
+        // The flight counts as over (score and result) once it is finished or has fallen back far enough.
+        // Watching, skipping and checking a score all use this, so they give the same score: MaxAltitude at this moment.
+        public bool FlightOver =>
+            Finished || (MaxAltitude > 0f && Velocity.y < 0f && Altitude <= MaxAltitude * endAtFraction);
+
         // Where the rocket root is in the world, from the centre of mass and the angle.
         public Vector2 RootPosition => Centre - Rotate(CentreLocal, Angle);
 
@@ -100,10 +108,10 @@ namespace RocketToTheMoon.Core
             StartCentre = Centre;
         }
 
-        // Runs the whole flight at once. Used to skip a flight.
-        public void RunToEnd()
+        // Runs the flight at once until it counts as over. Used to skip a flight.
+        public void RunToFlightOver()
         {
-            while (!Finished)
+            while (!FlightOver)
                 Step();
         }
 

@@ -60,7 +60,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [ ] 6. Save best altitude and build to the cloud (New Game resets them)
 - [x] 7. Load saved game at login (best altitude, credits, build), stop saving in the browser
 - [x] 8. Wind blows on the pad, wind gauge, keep seed and wind time (done first, before 6)
-- [ ] 9. Share flight end rule (watch, skip and check score the same)
+- [x] 9. Share flight end rule (watch, skip and check score the same)
 - [ ] 10. Reduce wind luck: `railTilt` 0, keep `maxGust` 3, recheck unlock altitudes and credits
 - [ ] 11. Add flight validator (build flight parts from a saved design)
 - [ ] 12. Compare replays in a WebGL build and set the tolerance

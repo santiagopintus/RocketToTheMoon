@@ -4,7 +4,7 @@ using UnityEngine;
 namespace RocketToTheMoon.Core
 {
     // Turns the built rocket into a RocketSim at launch, runs it, and moves and turns the rocket on screen.
-    // The flight ends (credits and result popup) once the rocket falls back to part of its highest altitude, then it keeps falling to the ground.
+    // The flight ends (credits and result popup) when RocketSim says it is over, then the rocket keeps falling to the ground.
     // If it hits the ground fast it explodes and hides.
     public class FlightSimulator : MonoBehaviour
     {
@@ -99,20 +99,30 @@ namespace RocketToTheMoon.Core
                 gravity = gravity,
                 railLength = railLength,
                 maxGust = maxGust,
-                groundDepth = padHeight
+                groundDepth = padHeight,
+                endAtFraction = endAtFraction
             };
             GameState.StartFlight();
         }
 
-        // Runs the rest of the flight at once, so the result shows right away. Called by the Skip button.
-        // The highest altitude is passed on first, because the counter never sees it while skipping.
+        // Runs the flight until it counts as over and ends it, so the result shows right away. Called by the Skip button.
+        // The rocket then falls to the ground like after a watched flight.
         public void Skip()
         {
             if (sim == null || !GameState.IsFlying)
                 return;
 
-            sim.RunToEnd();
-            GameState.SetAltitude(sim.MaxAltitude);
+            sim.RunToFlightOver();
+            EndFlightIfOver();
+        }
+
+        // Ends the flight once the sim says it is over. The score is the sim's exact highest altitude.
+        void EndFlightIfOver()
+        {
+            if (!sim.FlightOver)
+                return;
+            GameState.EndFlight(sim.MaxAltitude);
+            GameState.Land();
         }
 
         // Adds up mass, thrust, fuel use and fuel from every part under this object.
@@ -188,16 +198,7 @@ namespace RocketToTheMoon.Core
                 return;
 
             GameState.SetFuel(sim.FuelLeft);
-
-            bool fellBack =
-                sim.MaxAltitude > 0f
-                && sim.Velocity.y < 0f
-                && sim.Altitude <= sim.MaxAltitude * endAtFraction;
-            if (sim.Finished || fellBack)
-            {
-                GameState.EndFlight();
-                GameState.Land();
-            }
+            EndFlightIfOver();
         }
 
         // If the rocket hit the ground fast, hides it and tells everyone where it exploded.

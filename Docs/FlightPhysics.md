@@ -77,15 +77,15 @@ For the first `railLength` metres (about 1 m) the rocket can only slide along th
 
 - On the pad, if thrust is less than weight the rocket does not move.
 - Altitude is the height of the centre of mass above where it started.
-- The flight ends (credits and result popup) when the rocket falls back to 70% of its highest altitude, hits the ground, never lifts off, or runs out of time (120 s). After the popup the sim keeps running so the rocket falls to the ground.
+- The flight ends (credits and result popup) when the rocket falls back to 70% of its highest altitude, hits the ground, never lifts off, or runs out of time (120 s). After the popup the sim keeps running so the rocket falls to the ground. This rule is `RocketSim.FlightOver`, shared by watching, skipping and the score check.
 - The ground is `padHeight` (0.2 m) below the pad top. Hitting it faster than `crashSpeed` (8 m/s) hides the rocket, plays the explosion and shakes the camera.
-- Score = highest altitude reached. Credits are paid only for a new record: `creditsPerMetre` (6) for every metre above the old record.
+- Score = `RocketSim.MaxAltitude` when the flight ends (every sim step counts, not only the frames shown). Credits are paid only for a new record: `creditsPerMetre` (6) for every metre above the old record.
 - On screen the rocket moves at real scale (`visualScale` = 1), so it moves as fast as it spins.
 - A rocket without a nose gets extra drag (`noNoseDrag`) at its flat top.
 
 ### Speed-up and skip
 
-Because the sim is plain C# and fast, skipping just runs all remaining steps at once. Speeding up runs several steps per frame.
+Because the sim is plain C# and fast, skipping runs all steps up to the flight end at once (`RunToFlightOver`), so it gives the same score as watching. The rocket then falls to the ground behind the popup. Speeding up runs several steps per frame.
 
 ## Code layout
 

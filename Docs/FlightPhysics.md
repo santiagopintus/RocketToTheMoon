@@ -69,9 +69,9 @@ A sideways wind that changes over time: the sum of 2 or 3 slow sine waves with r
 
 ### Launch rail
 
-For the first `railLength` metres (about 1 m) the rocket can only slide along the rail, like the launch rod real model rockets use. This gives it speed before the fins start working. The rail leans `railTilt` degrees (5) to a random side from the seed, so the rocket flies an arc, noses over at the top and lands away from the pad (about 15 m for the starter).
+For the first `railLength` metres (about 1 m) the rocket can only slide along the rail, like the launch rod real model rockets use. This gives it speed before the fins start working. The rail can lean `railTilt` degrees to a random side from the seed. It is 0 now, so the rocket starts straight up and only the wind (which the gauge shows before launch) bends its path.
 
-**Decided, not applied yet:** no tilt (`railTilt` 0) and keep `maxGust` 3. Why: with tilt 5 the same rocket scored 1750 - 3598 m depending on the wind, and the random lean side could not be seen before launch. With no tilt, the same rocket (a T3 / T4 mix, 300 winds) scores 2970 - 3718 m, typically 3636 m, and 9 in 10 flights pass 3360 m. Heights go up (typically about 40% for that rocket), so unlock altitudes and credits must be rechecked for every tier. A smaller `maxGust` (1.5) was rejected because waiting for good wind would hardly matter.
+**Applied:** no tilt (`railTilt` 0) and keep `maxGust` 3. Why: with tilt 5 the same rocket scored 1750 - 3598 m depending on the wind, and the random lean side could not be seen before launch. With no tilt, the same rocket (a T3 / T4 mix, 300 winds) scores 2970 - 3718 m, typically 3636 m, and 9 in 10 flights pass 3360 m. Heights go up (typically about 40% for that rocket), so unlock altitudes and credits were rechecked for every tier (`WindMeasure.Ladder`, 300 winds, median): tiers 1 - 3 gain 0 - 2% (their flights are short and almost straight), so their unlocks stay. Tier 4 gains about 43%: line 1 2519 -> 3612 m, line 2 2842 -> 4033 m. The `_2_T4` unlock moved from 2800 to 3500 m, a bit under line 1's new median (9 in 10 line 1 flights pass 3330 m). Credits stay at 6 per metre: at 3500 m the player has earned 21350, enough for the 19500 line 2 rocket after selling line 1. A smaller `maxGust` (1.5) was rejected because waiting for good wind would hardly matter.
 
 ### Start, end and score
 
@@ -141,15 +141,15 @@ Tier 3 (the `_T3` models; `_1` is cheapest, `_3` most expensive, each with its o
 
 Thrusters: the Sipper is the most fuel-efficient but weak, the Titan pushes hardest but needs a lot of fuel.
 
-Tier 4 (the `_T4` models). The `_1_T4` line unlocks at 2000 m (the best T3 rocket reaches about 2190 m). The `_2_T4` line unlocks at 2800 m (the best `_1_T4` rocket averages about 2820 m, from 2480 to 3160 m depending on the wind) and averages about 3120 m.
+Tier 4 (the `_T4` models). The `_1_T4` line unlocks at 2000 m (the best T3 rocket reaches about 2190 m). The `_2_T4` line unlocks at 3500 m (the `_1_T4` rocket reaches about 3610 m, 9 in 10 flights above 3330 m) and reaches about 4030 m.
 
 | Part | Mass (g) | Drag area | Side area | Other | Price | Unlock |
 |---|---|---|---|---|---|---|
-| Body Heavy / Carbon | 70 / 60 | 0.0003 / 0.00025 | 0.004 / 0.0045 | | 1200 / 1800 | 2000 / 2800 m |
-| Nose Ogive / Needle | 40 / 35 | 0.00035 / 0.00025 | 0.0012 / 0.001 | | 1000 / 1500 | 2000 / 2800 m |
-| Fin Delta / Blade | 12 / 10 | 0.0002 / 0.00015 | 0.016 / 0.02 | | 800 / 1100 | 2000 / 2800 m |
-| Tank Heavy / Carbon | 180 / 160 | 0.0026 / 0.0025 | 0.0012 / 0.0011 | fuel 950 / 1000 g | 2500 / 3800 | 2000 / 2800 m |
-| Thruster Mammoth / Vector | 120 / 120 | 0.0009 / 0.0008 | 0.0006 / 0.0005 | 82 N 60 g/s / 85 N 60 g/s | 5000 / 7500 | 2000 / 2800 m |
+| Body Heavy / Carbon | 70 / 60 | 0.0003 / 0.00025 | 0.004 / 0.0045 | | 1200 / 1800 | 2000 / 3500 m |
+| Nose Ogive / Needle | 40 / 35 | 0.00035 / 0.00025 | 0.0012 / 0.001 | | 1000 / 1500 | 2000 / 3500 m |
+| Fin Delta / Blade | 12 / 10 | 0.0002 / 0.00015 | 0.016 / 0.02 | | 800 / 1100 | 2000 / 3500 m |
+| Tank Heavy / Carbon | 180 / 160 | 0.0026 / 0.0025 | 0.0012 / 0.0011 | fuel 950 / 1000 g | 2500 / 3800 | 2000 / 3500 m |
+| Thruster Mammoth / Vector | 120 / 120 | 0.0009 / 0.0008 | 0.0006 / 0.0005 | 82 N 60 g/s / 85 N 60 g/s | 5000 / 7500 | 2000 / 3500 m |
 
 Older balance run (before the part limits, average of 5 winds): starter with fins low on the body about 85 m, fins in the middle 37 m, fins at the top 31 m, one fin 16 m, sharp nose 94 m, large tank 170 m, T2 with large tank 203 m, T2 with two large tanks 330 m, Thruster Large with two large tanks 373 m, T3 Sipper with two compact tanks 665 - 752 m (dome / cone / spike), Booster with two tall tanks 939 m, Titan with two giant tanks 1195 m.
 

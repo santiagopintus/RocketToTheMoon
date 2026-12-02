@@ -18,7 +18,7 @@ MonoBehaviour:
   prefab: {fileID: 8953671907698764185, guid: edf4ff5e05180eb409f3501b503abcb5, type: 3}
   price: 7500
   tier: 4
-  unlockAltitude: 2800
+  unlockAltitude: 3500
   mass: 0.12
   dragArea: 0.0008
   sideArea: 0.0005

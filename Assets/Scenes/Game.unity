@@ -25881,7 +25881,7 @@ MonoBehaviour:
   gravity: 9.81
   visualScale: 1
   railLength: 1
-  railTilt: 5
+  railTilt: 0
   maxGust: 3
   noNoseDrag: 0.004
   endAtFraction: 0.7

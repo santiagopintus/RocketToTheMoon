@@ -33,6 +33,9 @@ namespace RocketToTheMoon.Core
 
         public static event Action TierChanged;
 
+        // Fires when the best altitude or the rocket on the pad is saved, so the cloud save can follow.
+        public static event Action Saved;
+
         // Saves the altitude if it beats the best one.
         public static void ReportAltitude(float altitude)
         {
@@ -40,6 +43,7 @@ namespace RocketToTheMoon.Core
                 return;
             PlayerPrefs.SetFloat(BestAltitudeKey, altitude);
             PlayerPrefs.Save();
+            Saved?.Invoke();
         }
 
         // Returns true once the best altitude is high enough for the part to show up in the store.
@@ -98,6 +102,7 @@ namespace RocketToTheMoon.Core
         {
             PlayerPrefs.SetString(RocketKey, design.ToJson());
             PlayerPrefs.Save();
+            Saved?.Invoke();
         }
 
         // Reads the rocket the player built last. Empty if there is none.

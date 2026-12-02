@@ -67,6 +67,9 @@ namespace RocketToTheMoon.Core
         // The store card under the cursor, or null. Set by the store cards.
         public PartData HoveredCard { get; set; }
 
+        // True while the player holds a part.
+        public bool IsDragging => preview != null;
+
         SnapPoint padSnap;
         PartData dragData;
         GameObject preview;

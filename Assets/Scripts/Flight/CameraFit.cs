@@ -47,12 +47,12 @@ namespace RocketToTheMoon.Core
         }
 
         // Moves the camera a bit closer to its goal. It only adds the change, so other camera scripts still work.
-        // Does nothing while the rocket is away from the pad (flying or falling).
+        // Does nothing while a part is being dragged, or while the rocket is away from the pad (flying or falling).
         void LateUpdate()
         {
             if (targetCamera == null || builder == null)
                 return;
-            if (GameState.IsFlying || builder.transform.position != padPosition)
+            if (builder.IsDragging || GameState.IsFlying || builder.transform.position != padPosition)
                 return;
 
             ReadScroll();

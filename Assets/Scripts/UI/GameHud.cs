@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 namespace RocketToTheMoon.UI
 {
-    /// <summary>Shows the player name, credits, best altitude and a menu button in the game scene.</summary>
+    /// <summary>Shows the player name, credits, best altitude and a menu button in the game scene.
+    /// Also uploads the saved game to the cloud and warns the player if that fails.</summary>
     public class GameHud : MonoBehaviour
     {
         [SerializeField]
@@ -20,6 +21,12 @@ namespace RocketToTheMoon.UI
 
         [SerializeField]
         Button menuButton;
+
+        [SerializeField]
+        TMP_Text saveWarningLabel;
+
+        bool uploading;
+        bool uploadAgain;
 
         // Shows the player name and connects the menu button.
         void Awake()
@@ -38,12 +45,51 @@ namespace RocketToTheMoon.UI
         void OnEnable()
         {
             PlayerSession.CreditsChanged += ShowCredits;
+            PlayerSession.Saved += UploadSave;
             ShowCredits();
         }
 
         void OnDisable()
         {
             PlayerSession.CreditsChanged -= ShowCredits;
+            PlayerSession.Saved -= UploadSave;
+            uploading = false;
+        }
+
+        // Uploads once when the game starts, so the cloud matches the browser (and New Game resets it).
+        void Start()
+        {
+            saveWarningLabel.text = "";
+            UploadSave();
+        }
+
+        // Uploads the saved game. If an upload is already running, uploads again when it ends, so the newest data wins.
+        void UploadSave()
+        {
+            if (uploading)
+            {
+                uploadAgain = true;
+                return;
+            }
+
+            uploading = true;
+            uploadAgain = false;
+            StartCoroutine(CloudSave.Upload(FinishUpload));
+        }
+
+        // Shows a warning if the upload failed, or clears it, then uploads again if something changed meanwhile.
+        void FinishUpload(string problem)
+        {
+            uploading = false;
+            if (problem == "No internet connection")
+                saveWarningLabel.text = "Not saved. Check your connection";
+            else if (problem != null)
+                saveWarningLabel.text = "Not saved to the cloud";
+            else
+                saveWarningLabel.text = "";
+
+            if (uploadAgain)
+                UploadSave();
         }
 
         // Writes the player's credits and best altitude.

@@ -71,6 +71,8 @@ A sideways wind that changes over time: the sum of 2 or 3 slow sine waves with r
 
 For the first `railLength` metres (about 1 m) the rocket can only slide along the rail, like the launch rod real model rockets use. This gives it speed before the fins start working. The rail leans `railTilt` degrees (5) to a random side from the seed, so the rocket flies an arc, noses over at the top and lands away from the pad (about 15 m for the starter).
 
+**Decided, not applied yet:** no tilt (`railTilt` 0) and keep `maxGust` 3. Why: with tilt 5 the same rocket scored 1750 - 3598 m depending on the wind, and the random lean side could not be seen before launch. With no tilt, the same rocket (a T3 / T4 mix, 300 winds) scores 2970 - 3718 m, typically 3636 m, and 9 in 10 flights pass 3360 m. Heights go up (typically about 40% for that rocket), so unlock altitudes and credits must be rechecked for every tier. A smaller `maxGust` (1.5) was rejected because waiting for good wind would hardly matter.
+
 ### Start, end and score
 
 - On the pad, if thrust is less than weight the rocket does not move.

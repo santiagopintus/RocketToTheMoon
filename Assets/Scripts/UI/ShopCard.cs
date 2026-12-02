@@ -37,6 +37,9 @@ namespace RocketToTheMoon.UI
         TMP_Text lockedLabel;
 
         [SerializeField]
+        GameObject frame;
+
+        [SerializeField]
         float lockedShowTime = 1f;
 
         [SerializeField]
@@ -184,6 +187,10 @@ namespace RocketToTheMoon.UI
             bool atLimit = !needsBody && builder.AtLimit(part);
             bool noSpot = !needsBody && !atLimit && !builder.HasFreeSpot(part);
             bool canTake = builder.CanTake(part);
+
+            // A border marks the part that is on the rocket.
+            if (frame != null)
+                frame.SetActive(builder.IsUsed(part));
 
             icon.color = canTake ? Color.white : new Color(1f, 1f, 1f, 0.35f);
             nameLabel.color = canTake ? nameColor : Palette.Teal;

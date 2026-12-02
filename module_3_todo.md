@@ -58,7 +58,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [x] 4. Load blueprints from cloud (new `CloudBlueprintStorage`)
 - [x] 5. Save, overwrite and delete cloud blueprints, remove local blueprints
 - [ ] 6. Save best altitude and build to the cloud (New Game resets them)
-- [ ] 7. Load saved game at login (best altitude, credits, build), stop saving in the browser
+- [x] 7. Load saved game at login (best altitude, credits, build), stop saving in the browser
 - [x] 8. Wind blows on the pad, wind gauge, keep seed and wind time (done first, before 6)
 - [ ] 9. Share flight end rule (watch, skip and check score the same)
 - [ ] 10. Reduce wind luck: `railTilt` 0, keep `maxGust` 3, recheck unlock altitudes and credits
@@ -73,7 +73,7 @@ Physics and balance changes must be finished before 13, or old records fail the 
 All module requirements are met after commit 5 (plus the README and video).
 
 ## Limitations / future work
-- The base size (best tier bought) is not saved, and rounding can shift credits by a few.
+- The base size (best tier bought) and the "new part" dots are not saved, and rounding can shift credits by a few.
 - The saved game is not checked for cheating: a player can edit their own.
 - The score check cannot prove the player owned the parts.
 - Password reset.

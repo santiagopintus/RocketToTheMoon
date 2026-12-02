@@ -43,6 +43,9 @@ namespace RocketToTheMoon.UI
         // True while waiting for Firebase to answer.
         bool busy;
 
+        // True if the player asked for a new game, so the cloud save is reset instead of loaded.
+        bool newGame;
+
         // Hides the panel and connects the buttons.
         void Awake()
         {
@@ -71,9 +74,10 @@ namespace RocketToTheMoon.UI
                 Close();
         }
 
-        // Shows the panel with the last used name and an optional message.
-        public void Open(string message = "")
+        // Shows the panel with the last used name and an optional message. Remembers if a new game was asked for.
+        public void Open(string message = "", bool startNewGame = false)
         {
+            newGame = startNewGame;
             panel.SetActive(true);
             nameInput.text = PlayerSession.LastUsedName;
             passwordInput.text = "";
@@ -124,7 +128,19 @@ namespace RocketToTheMoon.UI
             busy = true;
             messageLabel.text = "Connecting...";
             RefreshButtons();
-            StartCoroutine(request(name, passwordInput.text, problem => Finish(name, problem)));
+            StartCoroutine(SendAndLoad(request, name, passwordInput.text));
+        }
+
+        // Logs in, then loads the cloud save (or starts a new game) before finishing.
+        IEnumerator SendAndLoad(Func<string, string, Action<string>, IEnumerator> request, string name, string password)
+        {
+            string problem = null;
+            yield return request(name, password, p => problem = p);
+            if (problem == null && newGame)
+                PlayerSession.NewGame();
+            else if (problem == null)
+                yield return CloudSave.Download(p => problem = p);
+            Finish(name, problem);
         }
 
         // Handles Firebase's answer.
@@ -139,9 +155,11 @@ namespace RocketToTheMoon.UI
                 messageLabel.text = problem;
         }
 
-        // Starts the game without an account.
+        // Starts the game without an account. A new game, or the progress of a player who was logged in, is not kept.
         void PlayAsGuest()
         {
+            if (newGame || FirebaseAuth.IsLoggedIn)
+                PlayerSession.NewGame();
             FirebaseAuth.LogOut();
             StartGame(nameInput.text);
         }

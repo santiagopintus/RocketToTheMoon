@@ -70,9 +70,11 @@ namespace RocketToTheMoon.UI
         }
 
         // Builds the rocket the player made last time, now that the cards are listening for changes.
+        // A rocket from the cloud save is paid for here, since its price needs the parts.
         void Start()
         {
             builder.Load(PlayerSession.LoadRocket(), parts);
+            PlayerSession.PayForLoadedRocket(builder.RocketValue());
         }
 
         // Starts listening for launches, and for credit changes, which come right after a flight may have unlocked parts.

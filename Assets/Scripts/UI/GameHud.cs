@@ -56,7 +56,7 @@ namespace RocketToTheMoon.UI
             uploading = false;
         }
 
-        // Uploads once when the game starts, so the cloud matches the browser (and New Game resets it).
+        // Uploads once when the game starts, so New Game resets the cloud save.
         void Start()
         {
             saveWarningLabel.text = "";

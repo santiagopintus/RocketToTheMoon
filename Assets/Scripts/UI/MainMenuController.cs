@@ -1,3 +1,4 @@
+using System.Collections;
 using RocketToTheMoon.Core;
 using TMPro;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine.UI;
 
 namespace RocketToTheMoon.UI
 {
-    /// <summary>Controls the main menu. Play loads the game, asking to log in first if needed. New Game erases the save first.</summary>
+    /// <summary>Controls the main menu. Play loads the saved game, asking to log in first if needed. New Game starts from zero.</summary>
     public class MainMenuController : MonoBehaviour
     {
         [SerializeField]
@@ -30,7 +31,7 @@ namespace RocketToTheMoon.UI
         // Connects the buttons.
         void Awake()
         {
-            playButton.onClick.AddListener(Play);
+            playButton.onClick.AddListener(() => Play(false));
             quitButton.onClick.AddListener(Quit);
             newGameText = newGameButton.GetComponentInChildren<TMP_Text>().text;
             newGameButton.onClick.AddListener(NewGame);
@@ -42,7 +43,7 @@ namespace RocketToTheMoon.UI
             ShowLogOut();
         }
 
-        // The first click asks the player to click again. The second click erases the save and plays.
+        // The first click asks the player to click again. The second click plays a new game.
         void NewGame()
         {
             if (!askingNewGame)
@@ -51,8 +52,7 @@ namespace RocketToTheMoon.UI
                 return;
             }
 
-            PlayerSession.NewGame();
-            Play();
+            Play(true);
         }
 
         // Shows "click again" on the New Game button, or puts its normal text back.
@@ -65,27 +65,34 @@ namespace RocketToTheMoon.UI
         }
 
         // Goes straight to the game if there is a saved login. If not, opens the login panel.
-        void Play()
+        void Play(bool newGame)
         {
             SetAskingNewGame(false);
 
             if (!FirebaseAuth.HasSavedLogin)
             {
-                loginPanel.Open();
+                loginPanel.Open("", newGame);
                 return;
             }
 
             SetButtonsOn(false);
-            StartCoroutine(FirebaseAuth.Renew(FinishRenew));
+            StartCoroutine(RenewAndLoad(newGame));
         }
 
-        // Starts the game if the saved login still works, or asks to log in again.
-        void FinishRenew(string problem)
+        // Restores the saved login and loads the cloud save (or starts a new game), then starts the game.
+        // If something fails, asks to log in again.
+        IEnumerator RenewAndLoad(bool newGame)
         {
-            SetButtonsOn(true);
+            string problem = null;
+            yield return FirebaseAuth.Renew(p => problem = p);
+            if (problem == null && newGame)
+                PlayerSession.NewGame();
+            else if (problem == null)
+                yield return CloudSave.Download(p => problem = p);
 
+            SetButtonsOn(true);
             if (problem != null)
-                loginPanel.Open(problem);
+                loginPanel.Open(problem, newGame);
             else if (PlayerSession.TrySetName(FirebaseAuth.SavedName))
                 SceneManager.LoadScene(SceneNames.Game);
         }
@@ -98,10 +105,11 @@ namespace RocketToTheMoon.UI
             logOutButton.interactable = on;
         }
 
-        // Forgets the saved login.
+        // Forgets the saved login and the player's progress, so a guest starts from zero.
         void LogOut()
         {
             FirebaseAuth.LogOut();
+            PlayerSession.NewGame();
             ShowLogOut();
         }
 

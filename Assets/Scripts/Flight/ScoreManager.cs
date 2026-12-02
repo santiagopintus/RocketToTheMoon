@@ -6,9 +6,6 @@ namespace RocketToTheMoon.Core
     // The result popup shows them.
     public class ScoreManager : MonoBehaviour
     {
-        [SerializeField]
-        float creditsPerMetre = 6f;
-
         public int LastCredits { get; private set; }
 
         // The best altitude before the last flight, and whether the last flight beat it.
@@ -34,7 +31,7 @@ namespace RocketToTheMoon.Core
             IsNewBest = GameState.MaxAltitude > PreviousBest;
             PlayerSession.ReportAltitude(GameState.MaxAltitude);
             LastCredits = IsNewBest
-                ? Mathf.RoundToInt((GameState.MaxAltitude - PreviousBest) * creditsPerMetre)
+                ? Mathf.RoundToInt((GameState.MaxAltitude - PreviousBest) * PlayerSession.CreditsPerMetre)
                 : 0;
             PlayerSession.AddCredits(LastCredits);
         }

@@ -9,28 +9,7 @@ namespace RocketToTheMoon.Core
     public class FlightSimulator : MonoBehaviour
     {
         [SerializeField]
-        float gravity = 9.81f;
-
-        [SerializeField]
         float visualScale = 1f;
-
-        [SerializeField]
-        float railLength = 1f;
-
-        [SerializeField]
-        float railTilt = 5f;
-
-        [SerializeField]
-        float maxGust = 3f;
-
-        [SerializeField]
-        float noNoseDrag = 0.004f; //fixed drag if no nose attatched
-
-        [SerializeField]
-        float endAtFraction = 0.7f;
-
-        [SerializeField]
-        float padHeight = 0.2f;
 
         [SerializeField]
         float crashSpeed = 8f;
@@ -41,9 +20,11 @@ namespace RocketToTheMoon.Core
         bool crashed;
         Wind wind;
         float windTime;
+        FlightRecord record;
+        PartData[] catalog;
         readonly List<Renderer> hidden = new List<Renderer>();
 
-        public float Gravity => gravity;
+        public float Gravity => RocketSim.Gravity;
 
         // True while the thrusters are firing. A finished sim stops updating, so its last value does not count.
         public bool Burning => sim != null && sim.Burning && !sim.Finished;
@@ -58,12 +39,13 @@ namespace RocketToTheMoon.Core
         // The wind right now, from -1 to 1 (positive blows to the right).
         public float CurrentWind => wind.At(windTime);
 
-        // Remembers where the rocket sits on the pad and starts the wind.
+        // Remembers where the rocket sits on the pad, starts the wind and finds the parts catalog for checking flights.
         void Awake()
         {
             startPosition = transform.position;
             startRotation = transform.rotation;
             NewWind();
+            catalog = FindFirstObjectByType<UI.ShopPanel>(FindObjectsInactive.Include).Parts;
         }
 
         // Picks a new random wind.
@@ -81,7 +63,7 @@ namespace RocketToTheMoon.Core
                 return false;
             if (sim.Velocity.magnitude < crashSpeed)
                 return false;
-            return (sim.Altitude + padHeight) / -sim.Velocity.y <= seconds;
+            return (sim.Altitude + sim.groundDepth) / -sim.Velocity.y <= seconds;
         }
 
         // Reads the rocket parts and starts the flight in the wind blowing now. Called by the Launch button.
@@ -93,14 +75,15 @@ namespace RocketToTheMoon.Core
 
             ResetToPad();
             LaunchWindTime = windTime;
-            sim = new RocketSim(ReadParts(), Seed, railTilt)
+            record = new FlightRecord
             {
-                windStart = LaunchWindTime,
-                gravity = gravity,
-                railLength = railLength,
-                maxGust = maxGust,
-                groundDepth = padHeight,
-                endAtFraction = endAtFraction
+                parts = ReadParts(),
+                seed = Seed,
+                windTime = LaunchWindTime
+            };
+            sim = new RocketSim(FlightPart.Build(record.parts, catalog), Seed)
+            {
+                windStart = LaunchWindTime
             };
             GameState.StartFlight();
         }
@@ -121,8 +104,18 @@ namespace RocketToTheMoon.Core
         {
             if (!sim.FlightOver)
                 return;
+            record.altitude = sim.MaxAltitude;
+            CheckFlight();
             GameState.EndFlight(sim.MaxAltitude);
             GameState.Land();
+        }
+
+        // Flies the flight again with the validator and warns in the Console if it gives a different score.
+        void CheckFlight()
+        {
+            float again = FlightValidator.Refly(record, catalog);
+            if (Mathf.Abs(again - record.altitude) > FlightValidator.Tolerance)
+                Debug.LogWarning($"Flight check failed: scored {record.altitude} m, re-flown {again} m");
         }
 
         // Adds up mass, thrust, fuel use and fuel from every part under this object.
@@ -135,46 +128,26 @@ namespace RocketToTheMoon.Core
             return stats;
         }
 
-        // Turns every placed part into a FlightPart at its real position on the rocket.
-        // A rocket without a nose gets extra drag at its flat top.
-        List<FlightPart> ReadParts()
+        // Reads where every placed part sits on the rocket, from its mesh. These positions are what a flight record saves.
+        List<PlacedPart> ReadParts()
         {
-            var parts = new List<FlightPart>();
-            bool hasNose = false;
-            float top = 0f;
-
+            var parts = new List<PlacedPart>();
             foreach (RocketPart part in GetComponentsInChildren<RocketPart>())
             {
                 if (part.data == null)
                     continue;
                 Bounds bounds = part.OwnBounds();
                 Vector3 centre = transform.InverseTransformPoint(bounds.center);
-                top = Mathf.Max(top, centre.y + bounds.extents.y);
-                if (part.data.Type == PartType.Nose)
-                    hasNose = true;
-
-                var flightPart = new FlightPart
-                {
-                    position = new Vector2(centre.x, centre.y),
-                    length = bounds.size.y,
-                    mass = part.data.mass,
-                    dragArea = part.data.dragArea,
-                    sideArea = part.data.sideArea
-                };
-                if (part.data is ThrusterData thruster)
-                {
-                    flightPart.thrust = thruster.thrust;
-                    flightPart.fuelPerSecond = thruster.fuelPerSecond;
-                }
-                if (part.data is FuelTankData tank)
-                    flightPart.fuel = tank.fuelCapacity;
-                parts.Add(flightPart);
-            }
-
-            if (!hasNose && parts.Count > 0)
                 parts.Add(
-                    new FlightPart { position = new Vector2(0f, top), dragArea = noNoseDrag }
+                    new PlacedPart
+                    {
+                        partId = part.data.id,
+                        x = centre.x,
+                        y = centre.y,
+                        length = bounds.size.y
+                    }
                 );
+            }
             return parts;
         }
 

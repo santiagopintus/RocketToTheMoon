@@ -37,8 +37,8 @@ namespace RocketToTheMoon.Core
     public class RocketSim
     {
         public const float Dt = 0.005f;
+        public const float Gravity = 9.81f;
 
-        public float gravity = 9.81f;
         public float airDensity = 1.225f;
         public float railLength = 1f;
         public float maxGust = 3f;
@@ -52,7 +52,7 @@ namespace RocketToTheMoon.Core
         public float endAtFraction = 0.7f;
 
         // How far the ground is below the pad top. The rocket lands when it falls this far below where it started.
-        public float groundDepth = 0f;
+        public float groundDepth = 0.2f;
 
         readonly List<FlightPart> parts;
         readonly float startFuel;
@@ -131,7 +131,7 @@ namespace RocketToTheMoon.Core
             Vector2 side = new(Mathf.Cos(Angle), Mathf.Sin(Angle));
             Vector2 blowing = new(maxGust * wind.At(windStart + Time), 0f);
 
-            Vector2 force = new(0f, -mass * gravity);
+            Vector2 force = new(0f, -mass * Gravity);
             float torque = -spinDamping * Spin;
 
             foreach (FlightPart part in parts)

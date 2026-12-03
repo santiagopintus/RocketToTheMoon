@@ -31,6 +31,18 @@ namespace RocketToTheMoon.Core
                 done(problem == null ? "{\"rows\":" + json + "}" : "", problem));
         }
 
+        // Reads the documents of a collection with the highest values of a field first. Works for guests too.
+        public static IEnumerator Top(string collection, string field, int count, Action<string, string> done)
+        {
+            string body =
+                "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"" + collection + "\"}],"
+                + "\"orderBy\":[{\"field\":{\"fieldPath\":\"" + field + "\"},\"direction\":\"DESCENDING\"}],"
+                + "\"limit\":" + count + "}}";
+
+            return Send("POST", ":runQuery", body, (json, problem) =>
+                done(problem == null ? "{\"rows\":" + json + "}" : "", problem));
+        }
+
         // Creates a document, or replaces it if it is already there.
         public static IEnumerator Set(string path, string json, Action<string> done)
         {
@@ -43,11 +55,12 @@ namespace RocketToTheMoon.Core
             return Send("DELETE", "/" + path, null, (reply, problem) => done(problem));
         }
 
-        // Sends one request with the player's token, so the database rules know who is asking.
+        // Sends one request with the player's token, so the database rules know who is asking. Guests send no token.
         static IEnumerator Send(string method, string path, string body, Action<string, string> done)
         {
             string loginProblem = null;
-            yield return FirebaseAuth.KeepFresh(problem => loginProblem = problem);
+            if (FirebaseAuth.IsLoggedIn)
+                yield return FirebaseAuth.KeepFresh(problem => loginProblem = problem);
             if (loginProblem != null)
             {
                 done("", loginProblem);
@@ -56,7 +69,8 @@ namespace RocketToTheMoon.Core
 
             using var request = new UnityWebRequest(DocumentsUrl + path, method);
             request.downloadHandler = new DownloadHandlerBuffer();
-            request.SetRequestHeader("Authorization", "Bearer " + FirebaseAuth.IdToken);
+            if (FirebaseAuth.IsLoggedIn)
+                request.SetRequestHeader("Authorization", "Bearer " + FirebaseAuth.IdToken);
             if (body != null)
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));

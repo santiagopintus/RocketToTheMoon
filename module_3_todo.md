@@ -62,7 +62,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [x] 10. Reduce wind luck: `railTilt` 0, keep `maxGust` 3, recheck unlock altitudes and credits
 - [x] 11. Add flight validator (build flight parts from a saved design)
 - [ ] 12. Submit best scores with seed, wind time and the design that flew (one per player, ±2% tolerance)
-- [ ] 13. Add leaderboard window (top 10 and the player's own best)
+- [x] 13. Add leaderboard window (top 10 and the player's own best)
 - [ ] 14. Fill in module README
 
 Physics and balance changes must be finished before 12, or old records fail the check.

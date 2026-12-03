@@ -105,17 +105,27 @@ namespace RocketToTheMoon.Core
             if (!sim.FlightOver)
                 return;
             record.altitude = sim.MaxAltitude;
-            CheckFlight();
+            if (CheckFlight())
+                StartCoroutine(CloudScores.Submit(record, WarnIfNotSubmitted));
             GameState.EndFlight(sim.MaxAltitude);
             GameState.Land();
         }
 
-        // Flies the flight again with the validator and warns in the Console if it gives a different score.
-        void CheckFlight()
+        // Flies the flight again with the validator. Returns false and warns in the Console if the score does not match.
+        bool CheckFlight()
         {
+            if (FlightValidator.Check(record, catalog))
+                return true;
             float again = FlightValidator.Refly(record, catalog);
-            if (Mathf.Abs(again - record.altitude) > FlightValidator.Tolerance)
-                Debug.LogWarning($"Flight check failed: scored {record.altitude} m, re-flown {again} m");
+            Debug.LogWarning($"Flight check failed: scored {record.altitude} m, re-flown {again} m");
+            return false;
+        }
+
+        // Warns in the Console if the score could not be sent to the leaderboard.
+        void WarnIfNotSubmitted(string problem)
+        {
+            if (problem != null)
+                Debug.LogWarning("Score not submitted: " + problem);
         }
 
         // Adds up mass, thrust, fuel use and fuel from every part under this object.

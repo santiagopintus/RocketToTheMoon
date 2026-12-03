@@ -19,8 +19,8 @@ namespace RocketToTheMoon.Core
     {
         public const int MaxParts = 12;
 
-        // How far the re-flown score may be from the claimed one, in metres.
-        public const float Tolerance = 0.01f;
+        // How far the re-flown score may be from the claimed one, as a share of it (0.02 = 2%).
+        public const float Tolerance = 0.02f;
 
         // Flies the record again and returns its highest altitude, or -1 if the rocket is not allowed.
         public static float Refly(FlightRecord record, PartData[] catalog)
@@ -40,7 +40,7 @@ namespace RocketToTheMoon.Core
         public static bool Check(FlightRecord record, PartData[] catalog)
         {
             float altitude = Refly(record, catalog);
-            return altitude >= 0f && Mathf.Abs(altitude - record.altitude) <= Tolerance;
+            return altitude >= 0f && Mathf.Abs(altitude - record.altitude) <= record.altitude * Tolerance;
         }
     }
 }

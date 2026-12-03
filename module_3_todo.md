@@ -19,7 +19,7 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 |---|---|---|---|---|
 | `blueprints` | userId, name, design, savedAt | Owner | Owner | Owner |
 | `players` | name, bestAltitude, rocket | Owner | Owner | Owner, no delete |
-| `scores` | userId, name, altitude, seed, windTime, design, date | Anyone | Owner | Owner can only raise it, no delete |
+| `scores` | userId, name, altitude, flight (JSON: parts, seed, windTime, altitude), date | Anyone | Owner | Owner can only raise it, no delete |
 
 ## Saved game
 - One document per player in `players`, named with the userId. Names are already unique: Firebase rejects a taken one (ignoring capitals).
@@ -35,21 +35,19 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 
 ## Leaderboard
 - One score per player (the record's ID is the userId). A better flight replaces it.
-- Save only if it beats the player's own score and makes the top 50. Otherwise discard it.
-- Records pushed below 50th stay in the database (players cannot delete each other's) but are not listed.
-- Show the top 10, plus the player's own row and position if it is 11-50. Below that, show "50+"; with no record, "Not ranked".
-- Show a congratulations message when a flight puts the player into the top 10.
+- Save it only if it beats the player's own score (the rules also enforce this). Otherwise discard it.
+- Show the top 10, plus the player's own best score (no position).
 
 ## Anti-cheat
-- Re-simulate the build with its seed and wind time. Start with ±2% and loosen it if honest scores get rejected.
+- Re-simulate the build with its seed and wind time. Tolerance ±2%, loosen it if honest scores get rejected.
 - Check that the parts exist and respect the part limits.
-- Check before saving and when loading (hide records that fail).
+- Check before saving and when loading: load the top 20, hide records that fail, show the first 10.
 - If part stats or physics change, move to a new collection (`scores_v2`).
 
 ## Firebase setup
-- [ ] Create the project and the Firestore database (production mode)
-- [ ] Authentication > Sign-in method > enable Email/Password
-- [ ] Copy the Project ID and Web API Key (never commit a service account file)
+- [x] Create the project and the Firestore database (production mode)
+- [x] Authentication > Sign-in method > enable Email/Password
+- [x] Copy the Project ID and Web API Key (never commit a service account file)
 
 ## Commits
 - [x] 1. Add Firebase sign up and login (and token renewal)
@@ -57,18 +55,17 @@ Firebase Authentication + Firestore, called over REST with `UnityWebRequest` (th
 - [x] 3. Add Firestore client and rules (`firestore.rules`, paste into the console)
 - [x] 4. Load blueprints from cloud (new `CloudBlueprintStorage`)
 - [x] 5. Save, overwrite and delete cloud blueprints, remove local blueprints
-- [ ] 6. Save best altitude and build to the cloud (New Game resets them)
+- [x] 6. Save best altitude and build to the cloud (New Game resets them)
 - [x] 7. Load saved game at login (best altitude, credits, build), stop saving in the browser
 - [x] 8. Wind blows on the pad, wind gauge, keep seed and wind time (done first, before 6)
 - [x] 9. Share flight end rule (watch, skip and check score the same)
 - [x] 10. Reduce wind luck: `railTilt` 0, keep `maxGust` 3, recheck unlock altitudes and credits
-- [ ] 11. Add flight validator (build flight parts from a saved design)
-- [ ] 12. Compare replays in a WebGL build and set the tolerance
-- [ ] 13. Submit best scores with seed, wind time and the design that flew (one per player, top 50)
-- [ ] 14. Add leaderboard window (top 10, own position, congratulations message)
-- [ ] 15. Fill in module README
+- [x] 11. Add flight validator (build flight parts from a saved design)
+- [ ] 12. Submit best scores with seed, wind time and the design that flew (one per player, ±2% tolerance)
+- [ ] 13. Add leaderboard window (top 10 and the player's own best)
+- [ ] 14. Fill in module README
 
-Physics and balance changes must be finished before 13, or old records fail the check.
+Physics and balance changes must be finished before 12, or old records fail the check.
 
 All module requirements are met after commit 5 (plus the README and video).
 

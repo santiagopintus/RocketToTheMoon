@@ -16,12 +16,15 @@ namespace RocketToTheMoon.Core
         // Downloads the saved game and starts from it. A new account has none, so it starts from zero.
         public static IEnumerator Download(Action<string> done)
         {
-            return FirestoreClient.Get(PlayerPath, (json, problem) =>
-            {
-                if (problem == null)
-                    Read(json);
-                done(problem);
-            });
+            return FirestoreClient.Get(
+                PlayerPath,
+                (json, problem) =>
+                {
+                    if (problem == null)
+                        Read(json);
+                    done(problem);
+                }
+            );
         }
 
         // Gives the downloaded best altitude and rocket to the player session.

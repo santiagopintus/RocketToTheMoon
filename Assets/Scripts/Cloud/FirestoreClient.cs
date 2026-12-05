@@ -10,7 +10,9 @@ namespace RocketToTheMoon.Core
     public static class FirestoreClient
     {
         static string DocumentsUrl =>
-            "https://firestore.googleapis.com/v1/projects/" + FirebaseConfig.ProjectId + "/databases/(default)/documents";
+            "https://firestore.googleapis.com/v1/projects/"
+            + FirebaseConfig.ProjectId
+            + "/databases/(default)/documents";
 
         // Reads one document, like "players/abc". "done" gets its JSON (empty if there is none) and the problem.
         public static IEnumerator Get(string path, Action<string, string> done)
@@ -22,25 +24,48 @@ namespace RocketToTheMoon.Core
         public static IEnumerator Query(string collection, Action<string, string> done)
         {
             string body =
-                "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"" + collection + "\"}],"
+                "{\"structuredQuery\":{\"from\":[{\"collectionId\":\""
+                + collection
+                + "\"}],"
                 + "\"where\":{\"fieldFilter\":{\"field\":{\"fieldPath\":\"userId\"},\"op\":\"EQUAL\","
-                + "\"value\":{\"stringValue\":\"" + FirebaseAuth.UserId + "\"}}}}}";
+                + "\"value\":{\"stringValue\":\""
+                + FirebaseAuth.UserId
+                + "\"}}}}}";
 
             // Firestore answers with a list, and JsonUtility can only read an object, so the list gets a name.
-            return Send("POST", ":runQuery", body, (json, problem) =>
-                done(problem == null ? "{\"rows\":" + json + "}" : "", problem));
+            return Send(
+                "POST",
+                ":runQuery",
+                body,
+                (json, problem) => done(problem == null ? "{\"rows\":" + json + "}" : "", problem)
+            );
         }
 
         // Reads the documents of a collection with the highest values of a field first. Works for guests too.
-        public static IEnumerator Top(string collection, string field, int count, Action<string, string> done)
+        public static IEnumerator Top(
+            string collection,
+            string field,
+            int count,
+            Action<string, string> done
+        )
         {
             string body =
-                "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"" + collection + "\"}],"
-                + "\"orderBy\":[{\"field\":{\"fieldPath\":\"" + field + "\"},\"direction\":\"DESCENDING\"}],"
-                + "\"limit\":" + count + "}}";
+                "{\"structuredQuery\":{\"from\":[{\"collectionId\":\""
+                + collection
+                + "\"}],"
+                + "\"orderBy\":[{\"field\":{\"fieldPath\":\""
+                + field
+                + "\"},\"direction\":\"DESCENDING\"}],"
+                + "\"limit\":"
+                + count
+                + "}}";
 
-            return Send("POST", ":runQuery", body, (json, problem) =>
-                done(problem == null ? "{\"rows\":" + json + "}" : "", problem));
+            return Send(
+                "POST",
+                ":runQuery",
+                body,
+                (json, problem) => done(problem == null ? "{\"rows\":" + json + "}" : "", problem)
+            );
         }
 
         // Creates a document, or replaces it if it is already there.
@@ -56,7 +81,12 @@ namespace RocketToTheMoon.Core
         }
 
         // Sends one request with the player's token, so the database rules know who is asking. Guests send no token.
-        static IEnumerator Send(string method, string path, string body, Action<string, string> done)
+        static IEnumerator Send(
+            string method,
+            string path,
+            string body,
+            Action<string, string> done
+        )
         {
             string loginProblem = null;
             if (FirebaseAuth.IsLoggedIn)
@@ -93,7 +123,9 @@ namespace RocketToTheMoon.Core
             if (request.result == UnityWebRequest.Result.ConnectionError)
                 return "No internet connection";
 
-            UnityEngine.Debug.LogWarning("Firestore request failed: " + request.downloadHandler.text);
+            UnityEngine.Debug.LogWarning(
+                "Firestore request failed: " + request.downloadHandler.text
+            );
             return "Could not reach your cloud save";
         }
     }

@@ -35,11 +35,14 @@ namespace RocketToTheMoon.Core
 
             string json = "";
             string problem = null;
-            yield return FirestoreClient.Get(ScorePath, (reply, p) =>
-            {
-                json = reply;
-                problem = p;
-            });
+            yield return FirestoreClient.Get(
+                ScorePath,
+                (reply, p) =>
+                {
+                    json = reply;
+                    problem = p;
+                }
+            );
             if (problem != null)
             {
                 done(problem);
@@ -58,25 +61,32 @@ namespace RocketToTheMoon.Core
         // Downloads the best scores, highest first. Anyone can read them, guests too.
         public static IEnumerator Top(int count, Action<List<ScoreEntry>, string> done)
         {
-            return FirestoreClient.Top(Collection, "altitude", count, (json, problem) =>
-            {
-                var scores = new List<ScoreEntry>();
-                if (problem == null)
+            return FirestoreClient.Top(
+                Collection,
+                "altitude",
+                count,
+                (json, problem) =>
                 {
-                    // With no scores, the reply has one row without a document.
-                    foreach (Row row in JsonUtility.FromJson<Reply>(json).rows)
-                        if (row.document?.fields?.flight != null)
-                            scores.Add(ToEntry(row.document.fields));
+                    var scores = new List<ScoreEntry>();
+                    if (problem == null)
+                    {
+                        // With no scores, the reply has one row without a document.
+                        foreach (Row row in JsonUtility.FromJson<Reply>(json).rows)
+                            if (row.document?.fields?.flight != null)
+                                scores.Add(ToEntry(row.document.fields));
+                    }
+                    done(scores, problem);
                 }
-                done(scores, problem);
-            });
+            );
         }
 
         // Downloads the logged in player's score. "done" gets null if there is none. Not for guests.
         public static IEnumerator Mine(Action<ScoreEntry, string> done)
         {
-            return FirestoreClient.Get(ScorePath, (json, problem) =>
-                done(json.Length > 0 ? ToEntry(Read(json)) : null, problem));
+            return FirestoreClient.Get(
+                ScorePath,
+                (json, problem) => done(json.Length > 0 ? ToEntry(Read(json)) : null, problem)
+            );
         }
 
         // Turns the fields of a downloaded score into a ScoreEntry.
@@ -106,7 +116,10 @@ namespace RocketToTheMoon.Core
                 name = new Text { stringValue = FirebaseAuth.SavedName },
                 altitude = new Number { doubleValue = record.altitude },
                 flight = new Text { stringValue = JsonUtility.ToJson(record) },
-                date = new Time { timestampValue = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") }
+                date = new Time
+                {
+                    timestampValue = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                }
             };
             return JsonUtility.ToJson(new Document { fields = fields });
         }

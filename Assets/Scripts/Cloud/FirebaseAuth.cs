@@ -55,7 +55,10 @@ namespace RocketToTheMoon.Core
                 { "refresh_token", PlayerPrefs.GetString(RefreshKey, "") }
             };
 
-            using UnityWebRequest request = UnityWebRequest.Post(TokenUrl + FirebaseConfig.ApiKey, form);
+            using UnityWebRequest request = UnityWebRequest.Post(
+                TokenUrl + FirebaseConfig.ApiKey,
+                form
+            );
             yield return request.SendWebRequest();
 
             if (request.result != UnityWebRequest.Result.Success)
@@ -90,7 +93,12 @@ namespace RocketToTheMoon.Core
         }
 
         // Sends the name and password to sign up or log in.
-        static IEnumerator SendPassword(string action, string name, string password, Action<string> done)
+        static IEnumerator SendPassword(
+            string action,
+            string name,
+            string password,
+            Action<string> done
+        )
         {
             string problem = CheckInput(name, password);
             if (problem != null)
@@ -103,7 +111,11 @@ namespace RocketToTheMoon.Core
             var body = new PasswordBody { email = name + EmailEnd, password = password };
             string url = AccountsUrl + action + "?key=" + FirebaseConfig.ApiKey;
 
-            using UnityWebRequest request = UnityWebRequest.Post(url, JsonUtility.ToJson(body), "application/json");
+            using UnityWebRequest request = UnityWebRequest.Post(
+                url,
+                JsonUtility.ToJson(body),
+                "application/json"
+            );
             yield return request.SendWebRequest();
 
             if (request.result != UnityWebRequest.Result.Success)

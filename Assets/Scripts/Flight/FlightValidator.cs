@@ -40,7 +40,8 @@ namespace RocketToTheMoon.Core
         public static bool Check(FlightRecord record, PartData[] catalog)
         {
             float altitude = Refly(record, catalog);
-            return altitude >= 0f && Mathf.Abs(altitude - record.altitude) <= record.altitude * Tolerance;
+            return altitude >= 0f
+                && Mathf.Abs(altitude - record.altitude) <= record.altitude * Tolerance;
         }
     }
 }

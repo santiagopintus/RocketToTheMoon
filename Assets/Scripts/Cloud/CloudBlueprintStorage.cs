@@ -17,12 +17,15 @@ namespace RocketToTheMoon.Core
         // Downloads the player's blueprints.
         public override IEnumerator Refresh(Action<string> done)
         {
-            return FirestoreClient.Query(Collection, (json, problem) =>
-            {
-                if (problem == null)
-                    Read(json);
-                done(problem);
-            });
+            return FirestoreClient.Query(
+                Collection,
+                (json, problem) =>
+                {
+                    if (problem == null)
+                        Read(json);
+                    done(problem);
+                }
+            );
         }
 
         // The names of the downloaded blueprints.
@@ -41,19 +44,26 @@ namespace RocketToTheMoon.Core
                 userId = new Text { stringValue = FirebaseAuth.UserId },
                 name = new Text { stringValue = name },
                 design = new Text { stringValue = design.ToJson() },
-                savedAt = new Time { timestampValue = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") }
+                savedAt = new Time
+                {
+                    timestampValue = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                }
             };
 
             string json = JsonUtility.ToJson(new Upload { fields = fields });
-            return FirestoreClient.Set(Collection + "/" + fields.id, json, problem =>
-            {
-                if (problem == null)
+            return FirestoreClient.Set(
+                Collection + "/" + fields.id,
+                json,
+                problem =>
                 {
-                    blueprints.Remove(old);
-                    blueprints.Add(fields);
+                    if (problem == null)
+                    {
+                        blueprints.Remove(old);
+                        blueprints.Add(fields);
+                    }
+                    done(problem);
                 }
-                done(problem);
-            });
+            );
         }
 
         // Reads the design of the blueprint with this name.
@@ -66,18 +76,23 @@ namespace RocketToTheMoon.Core
         public override IEnumerator Delete(string name, Action<string> done)
         {
             Fields old = Find(name);
-            return FirestoreClient.Delete(Collection + "/" + old.id, problem =>
-            {
-                if (problem == null)
-                    blueprints.Remove(old);
-                done(problem);
-            });
+            return FirestoreClient.Delete(
+                Collection + "/" + old.id,
+                problem =>
+                {
+                    if (problem == null)
+                        blueprints.Remove(old);
+                    done(problem);
+                }
+            );
         }
 
         // When the blueprint was saved, in the player's local time.
         public override DateTime SavedAt(string name)
         {
-            return DateTime.TryParse(Find(name)?.savedAt.timestampValue, out DateTime time) ? time : DateTime.Now;
+            return DateTime.TryParse(Find(name)?.savedAt.timestampValue, out DateTime time)
+                ? time
+                : DateTime.Now;
         }
 
         // Turns the database reply into the list of blueprints.
@@ -98,7 +113,9 @@ namespace RocketToTheMoon.Core
             }
 
             // These timestamps sort correctly as text.
-            blueprints.Sort((a, b) => string.CompareOrdinal(a.savedAt.timestampValue, b.savedAt.timestampValue));
+            blueprints.Sort(
+                (a, b) => string.CompareOrdinal(a.savedAt.timestampValue, b.savedAt.timestampValue)
+            );
         }
 
         // Finds a downloaded blueprint by name, or null.
